@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+const fs = require('fs');
+const { Command } = require('commander');
+const program = new Command();
+
+program
+.name('script-to-motion')
+.description('Generate Remotion video templates from a text script')
+.version('1.0.0');
+
+program.command('generate')
+.description('Generate a Remotion component from a script file')
+.argument('<file>', 'Path to the text script file')
+.action((file) => {
+const script = fs.readFileSync(file, 'utf-8');
+const scenes = script.split('\n').filter(line => line.trim() !== '');
+
+let remotionCode = `import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from 'remotion';\n\n`;
+remotionCode += export const MyVideo = () => {\n  return (\n    <AbsoluteFill style={{ backgroundColor: 'black', color: 'white' }}>\n;
+
+let currentFrame = 0;
+scenes.forEach((scene, index) => {
+  const duration = 120; // 4 seconds at 30fps
+  remotionCode +=       <Sequence from={${currentFrame}} durationInFrames={${duration}}>\n;
+  remotionCode +=         <h1 style={{ fontSize: 80, textAlign: 'center' }}>${scene}</h1>\n;
+  remotionCode +=       </Sequence>\n;
+  currentFrame += duration;
+});
+
+remotionCode +=     </AbsoluteFill>\n  );\n};\n;
+
+fs.writeFileSync('src/MyVideo.tsx', remotionCode);
+console.log('✅ Remotion component generated at src/MyVideo.tsx!');
+});
+
+program.parse(); 
